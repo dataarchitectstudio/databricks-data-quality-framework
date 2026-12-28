@@ -1,0 +1,17 @@
+{
+  "silver_orders": {
+    "silver": {
+      "max_invalid_percent": 60,
+      "rules": [
+        {"name": "order_id_not_null",     "type": "condition", "condition": "order_id IS NOT NULL", "action": "quarantine"},
+        {"name": "order_id_unique",       "type": "unique",    "column": "order_id", "action": "quarantine"},
+        {"name": "order_amount_positive", "type": "condition", "condition": "order_amount > 0", "action": "quarantine"},
+        {"name": "order_status_allowed",  "type": "condition", "condition": "order_status IN ('PLACED', 'SHIPPED', 'CANCELLED')", "action": "quarantine"},
+        {"name": "customer_exists",       "type": "exists_in", "column": "customer_id", "reference_table": "customers", "action": "quarantine"},
+        {"name": "customer_email_format", "type": "condition", "condition": "customer_email LIKE '%_@_%.__%'", "action": "warn"},
+        {"name": "batch_not_empty",       "type": "min_rows",  "min_rows": 1, "action": "fail"},
+        {"name": "orders_are_fresh",      "type": "freshness", "column": "order_timestamp", "max_age_hours": 24, "action": "warn"}
+      ]
+    }
+  }
+}

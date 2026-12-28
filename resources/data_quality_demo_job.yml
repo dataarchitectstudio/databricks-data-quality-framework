@@ -1,0 +1,50 @@
+# One job with six tasks that run in order, on serverless compute.
+resources:
+  jobs:
+    data_quality_demo:
+      name: data_quality_demo
+      tags:
+        aidevkit_project: ai-dev-kit
+      # You start this job by hand and wait for it, so faster start-up is preferred
+      performance_target: PERFORMANCE_OPTIMIZED
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+
+      tasks:
+        - task_key: setup_environment
+          notebook_task:
+            notebook_path: ../notebooks/01_setup_environment.ipynb
+
+        - task_key: ingest_bronze
+          depends_on:
+            - task_key: setup_environment
+          notebook_task:
+            notebook_path: ../notebooks/02_ingest_bronze.ipynb
+
+        - task_key: transform_silver
+          depends_on:
+            - task_key: ingest_bronze
+          notebook_task:
+            notebook_path: ../notebooks/03_transform_silver.ipynb
+
+        - task_key: stream_orders_in_motion
+          depends_on:
+            - task_key: transform_silver
+          notebook_task:
+            notebook_path: ../notebooks/04_stream_orders_in_motion.ipynb
+
+        - task_key: audit_silver_at_rest
+          depends_on:
+            - task_key: stream_orders_in_motion
+          notebook_task:
+            notebook_path: ../notebooks/05_audit_silver_at_rest.ipynb
+
+        - task_key: validate_results
+          depends_on:
+            - task_key: audit_silver_at_rest
+          notebook_task:
+            notebook_path: ../notebooks/06_validate_results.ipynb

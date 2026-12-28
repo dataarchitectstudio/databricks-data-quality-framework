@@ -1,0 +1,12 @@
+# Databricks bundle state (holds details of your workspace)
+.databricks/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Local settings and secrets
+.env
+.DS_Store
